@@ -1,0 +1,6 @@
+# Production profile overrides
+spring:
+  profiles: prod
+  kafka:
+    # Production Kafka broker - replace with your production broker address
+    bootstrap-servers: prod-kafka:9092

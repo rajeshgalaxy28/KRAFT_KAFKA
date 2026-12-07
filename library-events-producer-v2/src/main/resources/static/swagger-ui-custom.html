@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Library Events Producer API - Swagger UI</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/swagger-ui/5.15.0/swagger-ui.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px 20px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+        }
+        
+        .header h1 {
+            font-size: 28px;
+            margin-bottom: 10px;
+            font-weight: 600;
+        }
+        
+        .header p {
+            font-size: 14px;
+            opacity: 0.9;
+            margin-bottom: 20px;
+        }
+        
+        .status-info {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+            background: rgba(255, 255, 255, 0.1);
+            padding: 15px;
+            border-radius: 5px;
+            backdrop-filter: blur(10px);
+        }
+        
+        .status-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .status-label {
+            font-weight: 500;
+            font-size: 13px;
+        }
+        
+        .status-value {
+            font-family: 'Courier New', monospace;
+            background: rgba(255, 255, 255, 0.2);
+            padding: 3px 8px;
+            border-radius: 3px;
+            font-size: 12px;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            min-height: calc(100vh - 200px);
+        }
+        
+        .top-bar {
+            background: #fafafa;
+            border-bottom: 1px solid #e0e0e0;
+            padding: 15px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .endpoint-links {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+        
+        .endpoint-links a {
+            padding: 8px 12px;
+            background: #667eea;
+            color: white;
+            text-decoration: none;
+            border-radius: 4px;
+            font-size: 12px;
+            transition: all 0.3s ease;
+        }
+        
+        .endpoint-links a:hover {
+            background: #764ba2;
+            transform: translateY(-2px);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+        }
+        
+        .swagger-ui-container {
+            padding: 20px;
+        }
+        
+        #swagger-ui {
+            margin: 0;
+        }
+        
+        .info-section {
+            background: #f5f7fa;
+            border-left: 4px solid #667eea;
+            padding: 20px;
+            margin-bottom: 20px;
+            border-radius: 4px;
+        }
+        
+        .info-section h2 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 18px;
+        }
+        
+        .info-section p {
+            color: #666;
+            line-height: 1.6;
+            margin-bottom: 10px;
+        }
+        
+        .quick-links {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+        
+        .quick-link-box {
+            background: white;
+            border: 1px solid #e0e0e0;
+            padding: 15px;
+            border-radius: 4px;
+            transition: all 0.3s ease;
+        }
+        
+        .quick-link-box:hover {
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            transform: translateY(-2px);
+        }
+        
+        .quick-link-box h3 {
+            color: #667eea;
+            font-size: 14px;
+            margin-bottom: 8px;
+        }
+        
+        .quick-link-box code {
+            background: #f5f5f5;
+            padding: 8px;
+            border-radius: 3px;
+            font-size: 12px;
+            display: block;
+            overflow-x: auto;
+        }
+        
+        .footer {
+            background: #f5f5f5;
+            border-top: 1px solid #e0e0e0;
+            padding: 20px;
+            text-align: center;
+            color: #666;
+            font-size: 12px;
+        }
+        
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 20px;
+            }
+            
+            .status-info {
+                flex-direction: column;
+            }
+            
+            .endpoint-links {
+                justify-content: flex-start;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>📚 Library Events Producer API</h1>
+        <p>Interactive REST API Documentation & Testing Interface</p>
+        <div class="status-info">
+            <div class="status-item">
+                <span class="status-label">Server:</span>
+                <span class="status-value">http://localhost:8081</span>
+            </div>
+            <div class="status-item">
+                <span class="status-label">API Version:</span>
+                <span class="status-value">1.0.0</span>
+            </div>
+            <div class="status-item">
+                <span class="status-label">Spec:</span>
+                <span class="status-value">OpenAPI 3.0</span>
+            </div>
+            <div class="status-item">
+                <span class="status-label">Kafka Topic:</span>
+                <span class="status-value">library-events</span>
+            </div>
+        </div>
+    </div>
+    
+    <div class="container">
+        <div class="top-bar">
+            <div class="endpoint-links">
+                <a href="http://localhost:8081/v3/api-docs" target="_blank">📄 OpenAPI JSON</a>
+                <a href="http://localhost:8081/v3/api-docs.yaml" target="_blank">📋 OpenAPI YAML</a>
+                <a href="http://localhost:8081/swagger-ui.html" target="_blank">🎨 Swagger UI</a>
+            </div>
+        </div>
+        
+        <div class="swagger-ui-container">
+            <div class="info-section">
+                <h2>ℹ️ About This API</h2>
+                <p>
+                    REST API service for managing library events. This service publishes library events 
+                    (CREATE/ADD or UPDATE) to Apache Kafka topics. Each event includes comprehensive book 
+                    information and is processed asynchronously through Kafka messaging.
+                </p>
+                
+                <h3 style="margin-top: 15px; margin-bottom: 10px; color: #333;">🚀 Quick Start</h3>
+                <div class="quick-links">
+                    <div class="quick-link-box">
+                        <h3>POST - Create Event</h3>
+                        <code>/v1/library-events</code>
+                        <p style="font-size: 12px; margin-top: 8px;">Creates a new library event with type ADD. Event ID is auto-generated.</p>
+                    </div>
+                    
+                    <div class="quick-link-box">
+                        <h3>PUT - Update Event</h3>
+                        <code>/v1/library-events</code>
+                        <p style="font-size: 12px; margin-top: 8px;">Updates an existing library event with type UPDATE. Event ID is required.</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div id="swagger-ui"></div>
+            
+            <div style="background: #f9f9f9; padding: 20px; margin-top: 20px; border-radius: 4px;">
+                <h3 style="color: #333; margin-bottom: 15px;">📖 Sample Request & Response</h3>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                    <div>
+                        <h4 style="color: #667eea; margin-bottom: 10px; font-size: 14px;">Request Body (POST)</h4>
+                        <pre style="background: #2d2d2d; color: #f8f8f2; padding: 15px; border-radius: 4px; overflow-x: auto; font-size: 12px;">{
+  "libraryEventType": "ADD",
+  "book": {
+    "bookId": 123,
+    "bookName": "Clean Code",
+    "bookAuthor": "Robert C. Martin"
+  }
+}</pre>
+                    </div>
+                    <div>
+                        <h4 style="color: #667eea; margin-bottom: 10px; font-size: 14px;">Response (201 Created)</h4>
+                        <pre style="background: #2d2d2d; color: #f8f8f2; padding: 15px; border-radius: 4px; overflow-x: auto; font-size: 12px;">{
+  "libraryEventId": 1001,
+  "libraryEventType": "ADD",
+  "book": {
+    "bookId": 123,
+    "bookName": "Clean Code",
+    "bookAuthor": "Robert C. Martin"
+  }
+}</pre>
+                    </div>
+                </div>
+            </div>
+            
+            <div style="background: #f0f7ff; border-left: 4px solid #3d8bfd; padding: 15px; margin-top: 20px; border-radius: 4px;">
+                <h3 style="color: #333; margin-bottom: 10px; font-size: 14px;">💡 Usage Tips</h3>
+                <ul style="margin-left: 20px; color: #666; font-size: 13px; line-height: 1.8;">
+                    <li>Use the <strong>"Try it out"</strong> button to test endpoints directly</li>
+                    <li>All responses are published to the <strong>library-events</strong> Kafka topic</li>
+                    <li>Failed messages are sent to the <strong>library-events-dlq</strong> topic</li>
+                    <li>Validation errors return <strong>400 Bad Request</strong> with details</li>
+                    <li>For updates, <strong>libraryEventId</strong> must be provided</li>
+                    <li>All string fields are required and cannot be empty/blank</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+    
+    <div class="footer">
+        <p>🔗 <a href="http://localhost:8081/swagger-ui.html" style="color: #667eea; text-decoration: none;">Open Full Swagger UI</a> | 
+           📊 <a href="http://localhost:8081/v3/api-docs" style="color: #667eea; text-decoration: none;">View API Spec</a> | 
+           Version 1.0.0 |© 2026 Library Events Producer</p>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/swagger-ui/5.15.0/swagger-ui.min.js"></script>
+    <script>
+        window.onload = function() {
+            window.ui = SwaggerUIBundle({
+                url: "http://localhost:8081/v3/api-docs",
+                dom_id: '#swagger-ui',
+                presets: [
+                    SwaggerUIBundle.presets.apis,
+                    SwaggerUIBundle.SwaggerUIStandalonePreset
+                ],
+                layout: "BaseLayout",
+                showRequestHeaders: true,
+                deepLinking: true,
+                supportedSubmitMethods: [
+                    'get',
+                    'post',
+                    'put',
+                    'delete',
+                    'patch',
+                    'head'
+                ],
+                onComplete: function() {
+                    console.log("Swagger UI loaded successfully");
+                }
+            });
+        };
+    </script>
+</body>
+</html>

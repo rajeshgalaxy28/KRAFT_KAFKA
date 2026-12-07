@@ -1,0 +1,314 @@
+{
+  "openapi": "3.0.1",
+  "info": {
+    "title": "Library Events Producer API",
+    "description": "REST API service for managing library events. This service publishes library events (CREATE/ADD or UPDATE) to Apache Kafka topics.\nEach event includes comprehensive book information and is processed asynchronously through Kafka.\n\n## Features\n- Create new library events with book details (POST)\n- Update existing library events (PUT)\n- Automatic event ID generation\n- Kafka-based asynchronous event processing\n- Comprehensive input validation\n\n## Event Types\n- **ADD**: Used to create new library events (POST request)\n- **UPDATE**: Used to update existing library events (PUT request)\n\n## Response Codes\n- 201 Created: Event successfully created (POST)\n- 200 OK: Event successfully updated (PUT)\n- 400 Bad Request: Validation failure or missing required fields\n- 500 Internal Server Error: Server-side error during processing",
+    "contact": {
+      "name": "Development Team",
+      "email": "dev@example.com",
+      "url": "https://example.com/support"
+    },
+    "license": {
+      "name": "Proprietary License",
+      "url": "https://example.com/license"
+    },
+    "version": "1.0.0"
+  },
+  "servers": [
+    {
+      "url": "http://localhost:8081",
+      "description": "Local Development Server"
+    },
+    {
+      "url": "http://localhost:8080",
+      "description": "Alternative Local Server"
+    }
+  ],
+  "tags": [
+    {
+      "name": "Library Events",
+      "description": "APIs for managing library events - CREATE/UPDATE operations"
+    },
+    {
+      "name": "Create",
+      "description": "Create new library events"
+    },
+    {
+      "name": "Update",
+      "description": "Update existing library events"
+    }
+  ],
+  "paths": {
+    "/v1/library-events": {
+      "post": {
+        "tags": [
+          "Library Events",
+          "Create"
+        ],
+        "operationId": "createLibraryEvent",
+        "summary": "Create a new library event",
+        "description": "Creates a new library event with type ADD and publishes it to Kafka.\nThe event ID is auto-generated if not provided.\n\n### Request Body Requirements:\n- **libraryEventType**: Must be \"ADD\" for POST requests\n- **book**: Required object containing book details\n- **book.bookId**: Unique integer identifier for the book\n- **book.bookName**: Title of the book (cannot be blank)\n- **book.bookAuthor**: Author/authors of the book (cannot be blank)\n\n### Processing:\n1. Request validation (mandatory fields and format)\n2. Event ID auto-generation if not provided\n3. Kafka publication to library-events topic\n4. Asynchronous processing by downstream consumers",
+        "requestBody": {
+          "description": "Library event details to be created",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LibraryEvent"
+              },
+              "examples": {
+                "CreateNewEvent": {
+                  "summary": "Create a new library event",
+                  "value": {
+                    "libraryEventType": "ADD",
+                    "book": {
+                      "bookId": 123,
+                      "bookName": "Clean Code",
+                      "bookAuthor": "Robert C. Martin"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Library event created successfully. Event is published to Kafka.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LibraryEvent"
+                },
+                "example": {
+                  "libraryEventId": 1001,
+                  "libraryEventType": "ADD",
+                  "book": {
+                    "bookId": 123,
+                    "bookName": "Clean Code",
+                    "bookAuthor": "Robert C. Martin"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request body - validation failed.\nCommon errors:\n- Missing required fields (libraryEventType, book)\n- Blank or null bookName or bookAuthor\n- Null bookId\n- libraryEventType not set to ADD",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "example": "bookName cannot be blank"
+                    },
+                    "fieldErrors": {
+                      "type": "object",
+                      "additionalProperties": {
+                        "type": "string"
+                      },
+                      "example": {
+                        "bookName": "bookName cannot be blank",
+                        "bookAuthor": "bookAuthor cannot be blank"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error during event creation. Kafka publication may have failed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "example": "Failed to create library event"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Library Events",
+          "Update"
+        ],
+        "operationId": "updateLibraryEvent",
+        "summary": "Update an existing library event",
+        "description": "Updates an existing library event with type UPDATE and publishes it to Kafka.\nThe libraryEventId is required for UPDATE operations.\n\n### Request Body Requirements:\n- **libraryEventId**: Required for UPDATE operations (must not be null)\n- **libraryEventType**: Must be \"UPDATE\" for PUT requests\n- **book**: Required object containing updated book details\n- **book.bookId**: Unique integer identifier for the book\n- **book.bookName**: Title of the book (cannot be blank)\n- **book.bookAuthor**: Author/authors of the book (cannot be blank)\n\n### Processing:\n1. Request validation (all mandatory fields and format)\n2. Verification that libraryEventId is present\n3. Kafka publication to library-events topic with UPDATE marker\n4. Asynchronous processing by downstream consumers",
+        "requestBody": {
+          "description": "Library event details to be updated",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LibraryEvent"
+              },
+              "examples": {
+                "UpdateExistingEvent": {
+                  "summary": "Update an existing library event",
+                  "value": {
+                    "libraryEventId": 1001,
+                    "libraryEventType": "UPDATE",
+                    "book": {
+                      "bookId": 123,
+                      "bookName": "Clean Code - Updated Edition",
+                      "bookAuthor": "Robert C. Martin"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Library event updated successfully. Event is published to Kafka with UPDATE type.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LibraryEvent"
+                },
+                "example": {
+                  "libraryEventId": 1001,
+                  "libraryEventType": "UPDATE",
+                  "book": {
+                    "bookId": 123,
+                    "bookName": "Clean Code - Updated Edition",
+                    "bookAuthor": "Robert C. Martin"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request body - validation failed or missing event ID.\nCommon errors:\n- Missing libraryEventId (required for UPDATE)\n- Missing required fields (libraryEventType, book)\n- Blank or null bookName or bookAuthor\n- Null bookId\n- libraryEventType not set to UPDATE",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "example": "libraryEventId is required for UPDATE"
+                    },
+                    "fieldErrors": {
+                      "type": "object",
+                      "additionalProperties": {
+                        "type": "string"
+                      },
+                      "example": {
+                        "libraryEventId": "libraryEventId is required for UPDATE"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error during event update. Kafka publication may have failed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "example": "Failed to update library event"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "LibraryEvent": {
+        "type": "object",
+        "description": "Represents a library event (CREATE/ADD or UPDATE) with associated book details",
+        "properties": {
+          "libraryEventId": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Unique identifier for the library event. Auto-generated if not provided during creation.",
+            "example": 1001,
+            "nullable": true
+          },
+          "libraryEventType": {
+            "type": "string",
+            "description": "Type of library event - ADD for creating new events, UPDATE for modifying existing ones",
+            "enum": [
+              "ADD",
+              "UPDATE"
+            ],
+            "example": "ADD"
+          },
+          "book": {
+            "$ref": "#/components/schemas/Book"
+          }
+        },
+        "required": [
+          "libraryEventType",
+          "book"
+        ]
+      },
+      "Book": {
+        "type": "object",
+        "description": "Represents book information included in a library event",
+        "properties": {
+          "bookId": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Unique identifier for the book",
+            "example": 123
+          },
+          "bookName": {
+            "type": "string",
+            "description": "Title of the book",
+            "example": "Clean Code",
+            "minLength": 1
+          },
+          "bookAuthor": {
+            "type": "string",
+            "description": "Author name of the book",
+            "example": "Robert C. Martin",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "bookId",
+          "bookName",
+          "bookAuthor"
+        ]
+      },
+      "ErrorResponse": {
+        "type": "object",
+        "description": "Error response object",
+        "properties": {
+          "error": {
+            "type": "string",
+            "description": "Error message"
+          },
+          "fieldErrors": {
+            "type": "object",
+            "description": "Field-level validation errors",
+            "additionalProperties": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    }
+  }
+}

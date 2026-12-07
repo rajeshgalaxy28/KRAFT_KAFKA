@@ -1,0 +1,52 @@
+spring:
+  application:
+   name: library-events-consumer-v2
+  kafka:
+    consumer:
+      # update this to point to your Kafka broker(s)
+      bootstrap-servers: localhost:9092
+      group-id: library-events-listener-group
+      # Wrap deserializers with ErrorHandlingDeserializer so serialization/deserialization
+      # failures are delivered to the container's error handler instead of killing the listener.
+      key-deserializer: org.springframework.kafka.support.serializer.ErrorHandlingDeserializer
+      value-deserializer: org.springframework.kafka.support.serializer.ErrorHandlingDeserializer
+      properties:
+        # delegate deserializers for the ErrorHandlingDeserializer
+        spring.deserializer.key.delegate.class: org.apache.kafka.common.serialization.StringDeserializer
+        spring.deserializer.value.delegate.class: org.springframework.kafka.support.serializer.JsonDeserializer
+        # Restrict trusted packages to consumer model package (safer than wide open "*").
+        # Include the producer package as well so incoming type ids like
+        # com.learnjava.model.LibraryEvent are allowed and can be mapped.
+        spring.json.trusted.packages: "com.learnkafka.model,com.learnjava.model"
+        # Map producer-side type id to the consumer's local class so the JsonDeserializer
+        # doesn't try to load the producer's package name (com.learnjava.model.LibraryEvent).
+        spring.json.type.mapping:
+          "com.learnjava.model.LibraryEvent": "com.learnkafka.model.LibraryEvent"
+        # Map incoming JSON to the consumer's LibraryEvent class by default as a fallback
+        spring.json.value.default.type: com.learnkafka.model.LibraryEvent
+      auto-offset-reset: latest
+  datasource:
+    # Configure Postgres datasource. Values will use SPRING_DATASOURCE_* env vars when present;
+    # otherwise fall back to the values used in compose.yaml for the local docker-compose service.
+    # Append options to explicitly set the server TimeZone to UTC to avoid invalid/legacy
+    # timezone IDs (e.g. Asia/Calcutta) being sent by the client on connect.
+    # If you prefer a different zone, override SPRING_DATASOURCE_URL environment variable.
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/mydatabase?options=-c%20TimeZone=Asia/Kolkata}
+    username: ${SPRING_DATASOURCE_USERNAME:myuser}
+    password: ${SPRING_DATASOURCE_PASSWORD:secret}
+    driver-class-name: org.postgresql.Driver
+  flyway:
+    # Enable Flyway so database migrations under src/main/resources/db/migration are applied
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/yourdb?options=-c%20TimeZone=Asia/Kolkata}
+    enabled: true
+
+  jpa:
+    hibernate:
+      ddl-auto: none
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+server:
+  port: 8082
+  
+

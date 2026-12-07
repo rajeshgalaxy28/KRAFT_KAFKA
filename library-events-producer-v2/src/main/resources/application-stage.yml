@@ -1,0 +1,6 @@
+# Staging profile overrides
+spring:
+  profiles: stage
+  kafka:
+    # Staging Kafka broker - replace with your staging broker address
+    bootstrap-servers: staging-kafka:9092

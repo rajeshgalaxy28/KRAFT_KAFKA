@@ -1,0 +1,47 @@
+spring:
+  application:
+    name: library-events-producer-v2
+  kafka:
+    bootstrap-servers: localhost:9092
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
+      properties:
+        linger.ms: 10
+        spring:
+          json:
+            add:
+              type:
+                headers: false
+      acks: all
+      retries: 3
+      sync: true
+      max-retries: 3
+        
+    topic:
+      library-events: library-events
+      library-events-dlq: library-events-dlq
+  # SpringDoc OpenAPI Configuration
+  webmvc:
+    path-match:
+      matching-strategy: ant_path_matcher
+
+server:
+  port: 8081
+
+# SpringDoc OpenAPI / Swagger Configuration
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+    enabled: true
+    show-actuator: false
+    display-request-duration: true
+    filter: true
+    group-configs-by-tags: true
+    operationsSorter: method
+    tagsSorter: alpha
+  show-actuator: false
+  use-fqn: true
+  cancel-on-condition: false

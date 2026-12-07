@@ -1,0 +1,6 @@
+# Development profile overrides
+spring:
+  profiles: dev
+  kafka:
+    # Development Kafka broker (local)
+    bootstrap-servers: localhost:9092
